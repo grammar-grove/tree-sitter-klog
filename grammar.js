@@ -17,17 +17,12 @@ export default grammar({
 
     _summary_text: ($) => repeat1(choice($._word, $.tag)),
     _word: () => seq(/[^#\s]/, optional(/[^#\s]+/)),
-    tag: ($) =>
-      seq("#", $.tag_name, optional(seq(token.immediate("="), $.tag_value))),
+    tag: ($) => seq("#", $.tag_name, optional(seq(token.immediate("="), $.tag_value))),
     tag_name: () => token.immediate(/[\p{L}\d_-]+/u),
     tag_value: () => token.immediate(/(("[^"]*")|('[^']*')|([\p{L}\d_-]*))/u),
 
     time: ($) =>
-      seq(
-        optional($.time_association),
-        choice($._12hour_time, $._24hour_time),
-        optional($.time_association),
-      ),
+      seq(optional($.time_association), choice($._12hour_time, $._24hour_time), optional($.time_association)),
     _12hour_time: () => /(0?[1-9]|1[0-2]):[0-5][0-9](am|pm)/,
     _24hour_time: () => /(24:00|([01]?[0-9]|2[0-3]):[0-5][0-9])/,
     time_association: () => choice("<", ">"),
@@ -49,22 +44,16 @@ export default grammar({
         alias(optional(seq($.record_summary)), $.summary),
         optional(seq($._indent, repeat($.entry), $._dedent)),
       ),
-    _record_header: ($) =>
-      seq($.date, optional(seq(/ +/, $.should_total)), $._newline),
+    _record_header: ($) => seq($.date, optional(seq(/ +/, $.should_total)), $._newline),
     should_total: ($) => seq("(", $.duration, "!)"),
     record_summary: ($) => repeat1(seq($._summary_text, $._newline)),
 
-    entry: ($) =>
-      seq(choice($.duration, $.range), alias($.entry_summary, $.summary)),
+    entry: ($) => seq(choice($.duration, $.range), alias($.entry_summary, $.summary)),
 
     entry_summary: ($) =>
-      seq(
-        choice($._newline, seq(" ", $._entry_summary_inline)),
-        optional($._entry_summary_indented),
-      ),
+      seq(choice($._newline, seq(" ", $._entry_summary_inline)), optional($._entry_summary_indented)),
 
     _entry_summary_inline: ($) => seq($._summary_text, $._newline),
-    _entry_summary_indented: ($) =>
-      seq($._indent, repeat1(seq($._summary_text, $._newline)), $._dedent),
+    _entry_summary_indented: ($) => seq($._indent, repeat1(seq($._summary_text, $._newline)), $._dedent),
   },
 });
